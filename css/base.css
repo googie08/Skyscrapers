@@ -1,0 +1,374 @@
+/* BASE STYLES (variables, backdrop, shared components) */
+
+:root {
+  --navy: #14408b;
+  --night: #0d2d66;
+  --sky: #dcecff;
+  --cream: #faf0d7;
+  --tan: #ebdcc9;
+  --tan-edge: #cdb98f;
+  --red: #f4a3a3;
+  --green: #9fc9a6;
+  --ink: #1d3f78;
+  --gold: #e0a21b;
+  --gold-soft: #ffe9a8;
+  --ribbon: #5aaae8;
+  --ribbon-dark: #3b86c8;
+
+  /* in-game title width */
+  --logo-w: clamp(150px, calc(100vw - 880px), 260px);
+
+  /* board size (--n is set from game.js) */
+  --n: 4;
+  --cs: min(84px,
+      calc(460px / var(--n)),
+      calc((100vw - 110px) / (var(--n) + 1.7)),
+      calc((100vh - 170px) / (var(--n) + 1.7)));
+  --ck: min(46px, calc(var(--cs) * 0.8));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: "Fredoka", "Baloo 2", "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(ellipse at center, #f4f9ff, #bcdcff);
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* ---------- skyline backdrop ---------- */
+.skyline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(120px, 24vh, 240px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+  background: url("../assets/skyline.png") center bottom / auto 100% repeat-x;
+}
+
+/* ---------- clouds ---------- */
+.clouds {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.clouds span {
+  position: absolute;
+  left: -340px;
+  width: 300px;
+  height: 74px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.clouds span:nth-child(1) {
+  top: 9%;
+}
+
+.clouds span:nth-child(2) {
+  top: 24%;
+  width: 380px;
+  height: 90px;
+  opacity: 0.8;
+}
+
+.clouds span:nth-child(3) {
+  top: 40%;
+  width: 260px;
+  height: 64px;
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clouds span {
+    animation: drift 140s linear infinite;
+  }
+
+  .clouds span:nth-child(2) {
+    animation-duration: 190s;
+    animation-delay: -70s;
+  }
+
+  .clouds span:nth-child(3) {
+    animation-duration: 240s;
+    animation-delay: -150s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clouds span:nth-child(1) {
+    left: 8%;
+  }
+
+  .clouds span:nth-child(2) {
+    left: 52%;
+  }
+
+  .clouds span:nth-child(3) {
+    left: 76%;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 700px));
+  }
+}
+
+
+/* ---------- screens and titles ---------- */
+.screen {
+  display: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1200px;
+  padding: 16px;
+  text-align: center;
+}
+
+.screen.on {
+  display: block;
+}
+
+h1,
+.logo {
+  color: #fff;
+  -webkit-text-stroke: 3px var(--navy);
+  paint-order: stroke fill;
+  letter-spacing: 1px;
+  line-height: 1;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(2.8rem, 10vw, 4.8rem);
+  margin: 0 0 28px;
+  text-shadow: 0 5px 0 var(--navy);
+}
+
+.logo {
+  font-size: 1.45rem;
+  -webkit-text-stroke: 2.5px var(--navy);
+  text-shadow: 0 3px 0 var(--navy);
+}
+
+h3 {
+  margin: 14px 0 6px;
+  font-size: 1.15rem;
+}
+
+/* image title */
+[data-brand] img {
+  display: none;
+}
+
+[data-brand].has-img img {
+  display: block;
+  height: auto;
+  margin: 0 auto;
+}
+
+[data-brand].has-img span {
+  display: none;
+}
+
+h1.title.has-img img {
+  width: min(600px, 88vw);
+  filter: drop-shadow(0 6px 14px rgba(20, 64, 139, 0.18));
+}
+
+.logo.has-img img {
+  width: var(--logo-w);
+}
+
+h1.title.has-img {
+  margin-bottom: 10px;
+  text-shadow: none;
+}
+
+/* ribbon banner */
+.ribbon {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0 0 22px;
+  padding: 8px 44px;
+  background: var(--ribbon);
+  color: #fff;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  font-weight: 700;
+  text-shadow: 0 2px 0 rgba(20, 64, 139, 0.35);
+}
+
+.ribbon::before,
+.ribbon::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  width: 28px;
+  height: 100%;
+  background: var(--ribbon-dark);
+  z-index: -1;
+}
+
+.ribbon::before {
+  left: -28px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 30% 50%);
+}
+
+.ribbon::after {
+  right: -28px;
+  clip-path: polygon(0 0, 100% 0, 70% 50%, 100% 100%, 0 100%);
+}
+
+/* header label */
+.label {
+  display: inline-block;
+  background: var(--cream);
+  padding: 6px 20px;
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--tan-edge);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+
+/* ---------- buttons ---------- */
+.btn {
+  display: block;
+  margin: 10px auto;
+  width: 220px;
+  padding: 11px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.08s;
+}
+
+.btn:hover {
+  background: var(--night);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn.sel {
+  background: var(--gold);
+  color: #222;
+}
+
+.btn.ghost {
+  background: #fff;
+  color: var(--navy);
+  border: 2px solid var(--navy);
+}
+
+.btn.ghost:hover {
+  background: #eef5ff;
+}
+
+.btn.sm {
+  width: 100%;
+  margin: 0;
+  padding: 9px;
+}
+
+.btn:focus-visible,
+.cell:focus-visible,
+.clue:focus-visible,
+.toggle:focus-visible,
+.tools button:focus-visible,
+.arrow:focus-visible,
+#pal button:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.arrow {
+  position: absolute;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--navy);
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--night);
+}
+
+.link {
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+/* ---------- panels and layout ---------- */
+.panel {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  box-shadow: 0 4px 0 var(--tan-edge);
+  line-height: 1.5;
+}
+
+.row {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+
+/* ---------- shared animation ---------- */
+@keyframes pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}

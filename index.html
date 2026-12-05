@@ -1,0 +1,548 @@
+<!doctype html>
+
+<html lang="en">
+  
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skyscrapers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/dialogs.css" />
+  </head>
+
+  <body>
+    <div class="skyline" aria-hidden="true"></div>
+    <div class="clouds" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- ============ MARKUP ============ -->
+
+    <!-- Main Menu -->
+    <section class="screen on" id="menu">
+      <h1 class="title" data-brand>
+        <img
+          src="assets/title.png"
+          data-alt="assets/title.PNG"
+          alt="Skyscrapers"
+        /><span>Skyscrapers</span>
+      </h1>
+      <button class="btn" id="bStart">Start</button>
+      <button class="btn" id="bBoard">Leaderboard</button>
+      <button class="btn" id="bSettings">Settings</button>
+      <button class="btn" id="bCredits">Credits</button>
+    </section>
+
+    <!-- Setup Screen -->
+    <section class="screen" id="setup">
+      <h2 class="ribbon">Puzzle Setup</h2>
+      <div class="row setup-row">
+        <div class="setup-col setup-how">
+          <div class="col-head"><div class="label">How to Play</div></div>
+          <div class="panel how-text">
+            <p>
+              <b>Goal.</b> Fill the grid so every row and column has each height
+              from 1 to N exactly once, like Sudoku.
+            </p>
+            <p>
+              <b>Clues.</b> A number on the edge tells how many buildings you
+              can see looking along that row or column from that side. A taller
+              building hides every shorter one behind it.
+            </p>
+            <p>
+              <b>Playing.</b> Click a cell, then type a number or pick one from
+              the list. Click a clue to see what it counts. Press P to jot down
+              pencil notes.
+            </p>
+            <p>
+              <b>Scoring.</b> Solve the puzzle yourself to save your time on the
+              leaderboard. Pressing Solve doesn't count.
+            </p>
+            <p class="how-link">
+              Want the full rules?
+              <a
+                href="https://www.conceptispuzzles.com/index.aspx?uri=puzzle/skyscrapers/rules"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Skyscrapers rules at Conceptis Puzzles ↗</a
+              >
+            </p>
+          </div>
+        </div>
+        <div class="setup-col setup-size">
+          <div class="col-head"><div class="label">Choose board size</div></div>
+          <div id="sizes" role="radiogroup" aria-label="Board size"></div>
+          <p class="size-best" id="sizeBest" role="status"></p>
+        </div>
+      </div>
+      <div class="setup-actions">
+        <button class="btn ghost" id="sBack">Back</button>
+        <button class="btn" id="sGo">Play</button>
+      </div>
+    </section>
+
+    <!-- Leaderboard Screen -->
+    <section class="screen" id="lb">
+      <button class="arrow" style="left: 14px" id="lbBack" aria-label="Back">
+        ←
+      </button>
+      <h2 class="ribbon">Leaderboard</h2>
+      <div class="panel lb-card">
+        <div
+          class="lb-tabs"
+          id="lbTabs"
+          role="tablist"
+          aria-label="Board size"
+        ></div>
+        <ol class="lb-list" id="lbList"></ol>
+        <div class="lb-foot">
+          <span id="lbNote"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Screen -->
+    <section class="screen" id="game">
+      <div class="row">
+        <div class="side">
+          <div class="logo" data-brand>
+            <img
+              src="assets/title.png"
+              data-alt="assets/title.PNG"
+              alt="Skyscrapers"
+            /><span>Skyscrapers</span>
+          </div>
+          <div class="tools tools-top">
+            <button id="bHome" data-brand title="Home" aria-label="Home">
+              <img src="assets/home.png" alt="" /><span>⌂</span></button
+            ><button
+              id="bGear"
+              data-brand
+              title="Settings"
+              aria-label="Settings"
+            >
+              <img src="assets/settings.png" alt="" /><span>⚙</span></button
+            ><button
+              id="bHelp"
+              data-brand
+              title="How to play"
+              aria-label="Help"
+            >
+              <img src="assets/help.png" alt="" /><span>?</span>
+            </button>
+          </div>
+          <div>Puzzle size:</div>
+          <div class="pill" id="sizeLbl"></div>
+          <div>Time spent:</div>
+          <div class="pill" id="timer">00:00</div>
+          <div class="tools">
+            <button id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo">
+              ↶
+            </button>
+            <button id="bRedo" title="Redo (Ctrl+Y)" aria-label="Redo">
+              ↷
+            </button>
+          </div>
+          <button
+            class="toggle"
+            id="bPen"
+            title="Pencil notes (P)"
+            aria-pressed="false"
+          >
+            ✎ Pencil
+          </button>
+          <button class="btn sm ghost" id="bSolve">Solve</button>
+          <button class="btn sm" id="bNew">New game</button>
+        </div>
+        <div class="board-col">
+          <div class="board" id="board"></div>
+          <p class="hint">
+            Type 1–9 to place | Backspace erases | P for pencil | arrow keys
+            move
+          </p>
+          <p id="msg" role="status"></p>
+        </div>
+        <div class="side" id="palWrap">
+          <div id="palLbl">Number of Buildings:</div>
+          <div id="pal" class="panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Screen -->
+    <div id="over">
+      <div class="panel">
+        <h2 class="ribbon">Game Over</h2>
+        <div>Time spent: <b id="finalTime"></b></div>
+        <div class="row results">
+          <div class="board mini" id="bL"></div>
+          <span class="to" aria-hidden="true">▶</span>
+          <div class="board mini" id="bR"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="over-actions">
+          <button class="btn ghost" id="bReplay">Replay</button>
+          <button class="btn" id="bBack">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score dialog -->
+    <div
+      class="overlay"
+      id="win"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="winTitle"
+    >
+      <div class="panel modal modal-sm">
+        <h2 class="ribbon" id="winTitle">Solved!</h2>
+        <p class="win-line">
+          You finished the <b id="winSize"></b> in <b id="winTime"></b>.
+        </p>
+        <p class="win-rank" id="winRank"></p>
+        <label class="field" id="winForm"
+          >Your name
+          <input
+            id="winName"
+            maxlength="16"
+            autocomplete="off"
+            placeholder="Player"
+          />
+        </label>
+        <div class="modal-actions">
+          <button class="btn ghost" id="winSkip">Skip</button>
+          <button class="btn" id="winSave">Save score</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Credits dialog -->
+    <div
+      class="overlay"
+      id="credits"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="crTitle"
+    >
+      <div class="panel modal modal-credits">
+        <h2 class="ribbon" id="crTitle">Credits</h2>
+        <p class="cr-sub">
+          A CMSC 122 project · University of the Philippines Tacloban College<br />Bachelor
+          of Science in Computer Science
+        </p>
+        <div class="cr-grid">
+          <div class="cr-col">
+            <section class="cr-card">
+              <h3>Created by</h3>
+              <p class="cr-name">Jezrel Marie C. Saño</p>
+              <a
+                class="cr-link"
+                href="https://github.com/googie08"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub ↗</a
+              >
+            </section>
+            <section class="cr-card">
+              <h3>Algorithm reference</h3>
+              <p>
+                LeeSinLiang (2023), <i>C-Skysrcaper-Puzzle</i>, a backtracking
+                solver in C. This project modifies that approach with a table of
+                valid rows, column bitmasks, an undo stack, and a separate
+                solution grid.
+              </p>
+              <a
+                class="cr-link"
+                href="https://github.com/LeeSinLiang/C-Skysrcaper-Puzzle"
+                target="_blank"
+                rel="noopener noreferrer"
+                >View the source ↗</a
+              >
+            </section>
+          </div>
+          <section class="cr-card cr-audio">
+            <h3>Music and sound effects</h3>
+            <ul class="credit-list">
+              <li>
+                <span class="role">Music</span
+                ><span
+                  >“Gingersweet” by massobeats, from
+                  <a
+                    href="https://freetouse.com/music/massobeats/gingersweet"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Free To Use</a
+                  >.<small
+                    >Music track: gingersweet by massobeats. Source:
+                    freetouse.com/music. No Copyright Music for Video
+                    (Free).</small
+                  ></span
+                >
+              </li>
+              <li>
+                <span class="role">Win</span
+                ><span
+                  >Sound effect by
+                  <a
+                    href="https://pixabay.com/users/eaglaxle-53749042/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >EAGLAXLE</a
+                  >
+                  from
+                  <a
+                    href="https://pixabay.com/sound-effects/gaming-victory-464016/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Pixabay</a
+                  >.</span
+                >
+              </li>
+              <li>
+                <span class="role">Lose</span
+                ><span
+                  >Sound effect by
+                  <a
+                    href="https://pixabay.com/users/freesound_community-46691455/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >freesound_community</a
+                  >
+                  from
+                  <a
+                    href="https://pixabay.com/sound-effects/film-special-effects-negative-beeps-6008/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Pixabay</a
+                  >.</span
+                >
+              </li>
+              <li>
+                <span class="role">Buttons</span
+                ><span
+                  >Sound effect by
+                  <a
+                    href="https://pixabay.com/users/denielcz-50993549/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >DenielCZ</a
+                  >
+                  from
+                  <a
+                    href="https://pixabay.com/sound-effects/search/button-click/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Pixabay</a
+                  >.</span
+                >
+              </li>
+              <li>
+                <span class="role">Grid click</span
+                ><span
+                  >Sound effect by
+                  <a
+                    href="https://pixabay.com/users/u_u4pf5h7zip-50459877/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >u_u4pf5h7zip</a
+                  >
+                  from
+                  <a
+                    href="https://pixabay.com/sound-effects/film-special-effects-click-345983/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Pixabay</a
+                  >.</span
+                >
+              </li>
+            </ul>
+            <small class="credit-note"
+              >Pixabay sounds are used under the Pixabay Content License.</small
+            >
+          </section>
+          <section class="cr-card">
+            <h3>Artwork</h3>
+            <ul class="credit-list">
+              <li>
+                <span class="role">Icons</span
+                ><span
+                  >Home, settings and how to play icons use elements from
+                  <a
+                    href="https://www.canva.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Canva</a
+                  >.</span
+                >
+              </li>
+              <li>
+                <span class="role">Background</span
+                ><span
+                  >The city skyline uses elements from
+                  <a
+                    href="https://www.canva.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Canva</a
+                  >.</span
+                >
+              </li>
+            </ul>
+          </section>
+
+          <section class="cr-card">
+            <h3>Rules and font</h3>
+            <ul class="credit-list">
+              <li>
+                <span class="role">Rules</span
+                ><span
+                  >Based on the
+                  <a
+                    href="https://www.conceptispuzzles.com/index.aspx?uri=puzzle/skyscrapers/rules"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Conceptis Puzzles</a
+                  >
+                  Skyscrapers rules.</span
+                >
+              </li>
+              <li>
+                <span class="role">Font</span
+                ><span
+                  >Fredoka, from
+                  <a
+                    href="https://fonts.google.com/specimen/Fredoka"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >Google Fonts</a
+                  >
+                  (SIL Open Font License).</span
+                >
+              </li>
+            </ul>
+          </section>
+        </div>
+        <button class="btn" id="crOk">Close</button>
+      </div>
+    </div>
+
+    <!-- Settings dialog -->
+    <div
+      class="overlay"
+      id="settings"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="setTitle"
+    >
+      <div class="panel modal modal-settings">
+        <button class="x" id="setX" aria-label="Close settings">×</button>
+        <h2 class="ribbon" id="setTitle">Settings</h2>
+        <div class="set-grid">
+          <div class="set-col">
+            <section class="set-card">
+              <h3>Sound</h3>
+              <div id="soundList"></div>
+            </section>
+            <section class="set-card">
+              <h3>Pencil</h3>
+              <div id="noteList"></div>
+            </section>
+            <button class="btn ghost set-reset" id="setReset">
+              Reset to defaults
+            </button>
+          </div>
+          <section class="set-card">
+            <h3>
+              Hints
+              <span class="set-links"
+                ><button class="link" id="hintsAll">All on</button> ·
+                <button class="link" id="hintsNone">All off</button></span
+              >
+            </h3>
+            <div id="hintList"></div>
+          </section>
+        </div>
+        <div class="set-foot">
+          <p class="set-note">
+            Changes apply straight away and are remembered in this browser. A
+            score saved with every hint off gets a “no hints” tag.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmation dialog -->
+    <div
+      class="overlay"
+      id="confirm"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="cfTitle"
+      aria-describedby="cfText"
+    >
+      <div class="panel modal modal-sm">
+        <h2 class="modal-title" id="cfTitle">Are you sure?</h2>
+        <p class="modal-text" id="cfText"></p>
+        <div class="modal-actions">
+          <button class="btn ghost" id="cfNo">Cancel</button>
+          <button class="btn" id="cfYes">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Help dialog -->
+    <div
+      class="overlay"
+      id="help"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="helpTitle"
+    >
+      <div class="panel modal modal-help">
+        <h2 class="ribbon" id="helpTitle">How to Play</h2>
+        <div class="how-text">
+          <p>
+            <b>Goal.</b> Fill the grid so every row and column has each height
+            from 1 to <span id="helpN">N</span> exactly once, like Sudoku.
+          </p>
+          <p>
+            <b>Clues.</b> A number on the edge tells how many buildings you can
+            see looking along that row or column from that side. A taller
+            building hides every shorter one behind it.
+          </p>
+          <p>
+            <b>Playing.</b> Click a cell, then type a number or pick one from
+            the list. Click a clue to see what it counts. Press P to jot down
+            pencil notes.
+          </p>
+          <p class="how-link">
+            Want the full rules?
+            <a
+              href="https://www.conceptispuzzles.com/index.aspx?uri=puzzle/skyscrapers/rules"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Skyscrapers rules at Conceptis Puzzles ↗</a
+            >
+          </p>
+        </div>
+        <button class="btn" id="helpOk">Got it</button>
+      </div>
+    </div>
+
+    <script src="js/solver.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/dialogs.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
