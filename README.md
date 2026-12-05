@@ -10,16 +10,6 @@ The game uses a 2D board where each cell is represented by a building whose visu
 
 The standard implementation uses a 4 × 4 board, while the data structures and algorithms are designed around N to support different board sizes.
 
-## Features
-
-- **Interactive Puzzle Board** – Place and replace building heights using a palette of available values.
-- **Visibility Clues** – Display clues around the board and highlight the corresponding row or column when a clue is selected.
-- **Move Validation** – Prevent placements that repeat a height in the same row or column.
-- **Board Checking** – Check completed boards against the visibility clues and identify incorrect rows or columns.
-- **Puzzle Solver** – Request a solution based on the current board configuration.
-- **Solution Comparison** – Display the user's board alongside the solved board to highlight incorrect entries and newly filled cells.
-- **Undo** – Allow users to undo their previous moves.
-
 ### Solving Approach
 
 The solver uses backtracking with precomputed valid row permutations.
